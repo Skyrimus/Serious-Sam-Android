@@ -3,11 +3,9 @@ package com.seriousandroid.views;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.PorterDuff;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
 import com.seriousandroid.GameRuntime;
@@ -18,15 +16,13 @@ import android.view.View;
 import com.seriousandroid.Utils;
 
 public class JoystickView extends View {
-	public static float sizePad;
-	public static float sizePadBg;
-	public static float sizePadBg2;
+	private float sizePad;
+	private float sizePadBg2;
 
 	public static final int COLOR_PAD = 0xEEEEEEEE;
 	public static final int COLOR_PAD2 = 0xEEEEEEEE;
 	public static final int COLOR_BG = 0xFF1b1b1b;
 	public static final int COLOR_BG2 = 0xFF343434;
-	private Paint paintBgFill = new Paint();
 	private Paint paintBgStroke = new Paint();
 	private Paint paintPadFill = new Paint();
 	private Paint paintPadStroke = new Paint();
@@ -48,10 +44,17 @@ public class JoystickView extends View {
 		}
 	};
 
-	// temporaney canvas for transparency
-	Bitmap tempBmp;
-	Canvas c = new Canvas();
-	private Paint alphaPaint = new Paint();
+	// La opacidad se compone en el lienzo de la vista, sin conservar un bitmap auxiliar.
+    private Integer opacityOverride;
+    public Integer getOpacityOverride() { return opacityOverride; }
+    public void setOpacityOverride(Integer value) {
+        opacityOverride = value == null ? null : Math.max(0, Math.min(100, value));
+        invalidate();
+    }
+    private int drawAlpha() {
+        return isSelected() ? 255 : opacityOverride == null ? 255 - transparency
+                : Math.round(opacityOverride * 255f / 100f);
+    }
 
 	public JoystickView(Context context) {
 		this(context, null);
@@ -61,12 +64,21 @@ public class JoystickView extends View {
 		super(context, attrs);
 
 		preferences = GameRuntime.preferences(getContext());
-		preferences.registerOnSharedPreferenceChangeListener(preferenceListener);
 		readPreferences();
 	}
 
-	private void readPreferences() {
-		transparency = preferences.getInt("input_opacity", 50) * 255 / 100;
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        preferences.registerOnSharedPreferenceChangeListener(preferenceListener);
+        readPreferences();
+    }
+    @Override protected void onDetachedFromWindow() {
+        preferences.unregisterOnSharedPreferenceChangeListener(preferenceListener);
+        super.onDetachedFromWindow();
+    }
+
+    private void readPreferences() {
+		transparency = Math.max(0, Math.min(100, preferences.getInt("input_opacity", 50))) * 255 / 100;
         skin=preferences.getString("touch_skin","serious");invalidate();
 	}
 
@@ -79,12 +91,7 @@ public class JoystickView extends View {
 		padPosY = height / 2;
 
 		sizePadBg2 = Math.max(6,Math.min(width,height)*0.30f);
-		sizePadBg = Math.max(4,sizePadBg2*.78f);
 		sizePad = Math.max(3,sizePadBg2*.55f);
-
-		paintBgFill.setStyle(Paint.Style.FILL);
-		paintBgFill.setAntiAlias(true);
-		paintBgFill.setFilterBitmap(true);
 
 		paintPadFill.setStyle(Paint.Style.FILL);
 		paintPadFill.setAntiAlias(true);
@@ -111,51 +118,36 @@ public class JoystickView extends View {
 	@Override
 	@SuppressLint("CanvasSize")
 	protected void onDraw(Canvas canvas) {
-		if (canvas == null || canvas.getWidth() <= 0 || canvas.getHeight() <= 0) return;
-		if (tempBmp == null || tempBmp.isRecycled() || tempBmp.getWidth() != canvas.getWidth() || tempBmp.getHeight() != canvas.getHeight()) {
-			if (tempBmp != null) tempBmp.recycle();
-			tempBmp = Bitmap.createBitmap(canvas.getWidth(), canvas.getHeight(), Bitmap.Config.ARGB_8888);
-			c.setBitmap(tempBmp);
-		}
-		setLayerType(LAYER_TYPE_SOFTWARE, paintPadFill);
+        if (getWidth() <= 0 || getHeight() <= 0) return;
+        int alpha = drawAlpha();
+        if (alpha == 0) return;
+        int layer = alpha == 255 ? canvas.save()
+                : canvas.saveLayerAlpha(0, 0, getWidth(), getHeight(), alpha);
 
-		// clear previous drawings
-		c.save();
-		c.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+		// Fondo del control.
+		canvas.translate(padPosX, padPosY);
 
-		// pad bg
-		c.translate(padPosX, padPosY);
-	   // paintBgFill.setColor(COLOR_BG2);
-	   // c.drawCircle(0, 0, sizePadBg2, paintBgFill);
-	   // paintBgFill.setColor(COLOR_BG);
-	   // c.drawCircle(0, 0, sizePadBg, paintBgFill);
-	   // c.drawCircle(0, 0, sizePadBg2, paintBgStroke);
-	   // c.drawCircle(0, 0, sizePadBg, paintBgStroke);
-
-		// pad
+		// Stick.
 		if (!ButtonsMapping) {
-		c.translate(deltaX, deltaY);
+		canvas.translate(deltaX, deltaY);
 		}
 		paintPadFill.setShader("classic".equals(skin)?padShader:null);
         paintPadFill.setColor("minimal".equals(skin)?0x88666666:"classic".equals(skin)?COLOR_PAD:0xFFDFB600);
         paintPadStroke.setColor(isSelected()?Color.WHITE:"classic".equals(skin)?Color.BLACK:0xFFFFD000);
         if(!"classic".equals(skin)){
             paintBgStroke.setColor(isSelected()?Color.WHITE:"minimal".equals(skin)?0x88AAAAAA:0x88FFD000);
-            c.save();c.translate(-deltaX,-deltaY);c.drawCircle(0,0,sizePadBg2,paintBgStroke);c.restore();
+            canvas.save();canvas.translate(-deltaX,-deltaY);canvas.drawCircle(0,0,sizePadBg2,paintBgStroke);canvas.restore();
         }
-		c.drawCircle(0, 0, sizePad, paintPadStroke);
-		c.drawCircle(0, 0, sizePad, paintPadFill);
+		canvas.drawCircle(0, 0, sizePad, paintPadStroke);
+		canvas.drawCircle(0, 0, sizePad, paintPadFill);
 
-		// copy to destination canvas
-		c.restore();
-		alphaPaint.setAlpha(isSelected()?255:255-transparency);
-		canvas.drawBitmap(tempBmp, 0, 0, alphaPaint);
+        canvas.restoreToCount(layer);
 	}
 
 	@Override
 	@SuppressLint("ClickableViewAccessibility")
 	public boolean onTouchEvent(MotionEvent event) {
-		float sizePx = sizePad;
+		float sizePx = Math.max(1f, sizePad);
 		float posX = event.getX();
 		float posY = event.getY();
 		int action = event.getAction();

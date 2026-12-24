@@ -25,7 +25,7 @@
     <string name="profile_cancel_capture">Cancelar asignación</string>
     <string name="profile_deadzone">Zona muerta (%)</string>
     <string name="profile_sensitivity">Sensibilidad de cámara (%)</string>
-    <string name="profile_capture_hint">Pulsa una acción para cambiarla. Mantén pulsado para borrarla. Guarda al terminar.</string>
+    <string name="profile_capture_hint">Selecciona una acción para cambiarla, borrarla o invertirla. Guarda al terminar.</string>
     <string name="profile_inherit">Usar ajustes del juego</string>
     <string name="profile_button">Botón</string>
     <string name="profile_axis">Eje</string>

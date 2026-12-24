@@ -1,9 +1,8 @@
-// One independent CMake cache and output directory per game module.
+// Una caché de CMake y un directorio de salida independientes por juego.
 apply plugin: 'com.android.library'
+apply from: rootProject.file('gradle/release-version.gradle')
 
-def versionProps = new Properties()
-rootProject.file('version.properties').withInputStream { versionProps.load(it) }
-def engineVersion = System.getenv('SSA_VERSION') ?: versionProps.getProperty('VERSION')
+def engineVersion = project.ext.seriousVersion.version
 def encounter = project.ext.encounter
 android {
     namespace "com.seriousandroid.nativeengine.${encounter.toLowerCase(java.util.Locale.ROOT)}"

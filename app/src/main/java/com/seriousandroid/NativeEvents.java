@@ -3,7 +3,7 @@ package com.seriousandroid;
 import org.greenrobot.eventbus.EventBus;
 import java.lang.ref.WeakReference;
 
-// invoked from native
+// Invocado desde el motor nativo.
 public class NativeEvents {
     private static volatile WeakReference<MainActivity> activity = new WeakReference<>(null);
 
@@ -16,7 +16,7 @@ public class NativeEvents {
         activity = new WeakReference<>(current);
     }
 
-    // Called before the native runtime exits its dedicated process.
+    // Se invoca antes de que el motor salga de su proceso dedicado.
     public static void finishGame() {
         MainActivity current = activity.get();
         if (current != null) current.finish();

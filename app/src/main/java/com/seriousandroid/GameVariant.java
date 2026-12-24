@@ -2,7 +2,7 @@ package com.seriousandroid;
 
 import android.app.Activity;
 
-/** Stable game IDs shared by launcher, paths, preferences and JNI selection. */
+/** Identificadores estables compartidos por el lanzador, las rutas, preferencias y JNI. */
 public enum GameVariant {
     TFE("sstfe", "SeriousSamTFE", "1_00c.gro", "The First Encounter"),
     TSE("sstse", "SeriousSamTSE", "SE1_00.gro", "The Second Encounter");

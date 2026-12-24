@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema nativo para las pantallas del port, independiente de la superficie del motor. -->
+    <style name="PortTheme" parent="android:style/Theme.Material">
+        <item name="android:colorAccent">#FFD447</item>
+        <item name="android:colorPrimary">#25282E</item>
+        <item name="android:colorPrimaryDark">#15171B</item>
+        <item name="android:windowBackground">#15171B</item>
+        <item name="android:navigationBarColor">#15171B</item>
+        <item name="android:statusBarColor">#15171B</item>
+        <item name="android:colorControlHighlight">#66FFD447</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="PortLauncherTheme" parent="PortTheme">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

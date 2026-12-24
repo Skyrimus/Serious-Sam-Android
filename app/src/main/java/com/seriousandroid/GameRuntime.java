@@ -3,7 +3,7 @@ package com.seriousandroid;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/** A process may own exactly one engine for its entire lifetime. */
+/** Cada proceso aloja un único motor durante toda su vida. */
 public final class GameRuntime {
     private static GameVariant selected;
     private GameRuntime() {}

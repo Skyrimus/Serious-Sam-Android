@@ -6,11 +6,11 @@
     <string name="data_copy_report">Copiar informe</string>
     <string name="data_import_done">Importación terminada. %1$d archivos instalados o reparados. No se eliminaron archivos de origen.</string>
     <string name="controller_profiles">Perfiles de mandos</string>
-    <string name="profile_help">Selecciona un mando conectado, captura botones y ejes, y guarda el perfil JSON compartido. Mantén pulsada una asignación para borrarla.</string>
+    <string name="profile_help">Selecciona un mando conectado, captura botones y ejes, y guarda el perfil JSON compartido. Selecciona una asignación para cambiarla o borrarla.</string>
     <string name="profile_no_device">Conecta o habilita un mando primero.</string>
     <string name="profile_capture">Suelta los controles y pulsa o mueve el control para %1$s.</string>
     <string name="profile_calibration">Calibración del perfil</string>
-    <string name="profile_calibration_help" formatted="false">Zona muerta (0–95%) y sensibilidad de cámara (0–200%). Usa -1 para heredar los ajustes del juego.</string>
+    <string name="profile_calibration_help" formatted="false">Zona muerta (0–95%) y sensibilidad de cámara (0–200%). Usa la casilla de herencia para utilizar los ajustes del juego.</string>
     <string name="profile_invalid">Valores de calibración no válidos.</string>
     <string name="profile_save">Guardar perfil</string>
     <string name="profile_saved">Perfil guardado para ambos juegos.</string>

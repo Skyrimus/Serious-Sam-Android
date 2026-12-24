@@ -1,0 +1,39 @@
+name: SeriousAndroid CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Instalar SDK, NDK y CMake
+        shell: pwsh
+        run: sdkmanager.bat 'platforms;android-30' 'build-tools;34.0.0' 'ndk;27.0.12077973' 'cmake;3.22.1'
+      - name: Compilar y ejecutar pruebas Java
+        shell: pwsh
+        run: .\gradlew.bat :app:testReleaseUnitTest :app:assembleRelease -PdevSigning --no-configuration-cache --no-parallel --stacktrace
+      - name: Publicar artefactos de prueba (no distribuir como release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SeriousAndroid-CI-dev-signed
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/test-results/testReleaseUnitTest/*.xml
+          if-no-files-found: error

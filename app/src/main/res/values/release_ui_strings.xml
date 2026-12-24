@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_library">Game library</string>
+    <string name="ui_shared">Shared controller settings</string>
+    <string name="ui_cover_import">Choose original cover</string>
+    <string name="ui_cover_remove">Remove cover</string>
+    <string name="ui_cover_error">Could not import cover: %1$s</string>
+    <string name="ui_cover_added">Cover saved on this device.</string>
+    <string name="ui_cover_missing">Original cover not selected</string>
+    <string name="ui_cover_tfe">Classic PC · 2001</string>
+    <string name="ui_cover_tse">Classic PC · 2002</string>
+    <string name="ui_mapper_title">Controller mapping</string>
+    <string name="ui_mapper_device">Connected controller: %1$s</string>
+    <string name="ui_mapper_edit">Change assignment</string>
+    <string name="ui_mapper_conflict">This input is already assigned to %1$s. Keep both?</string>
+    <string name="ui_mapper_reset_confirm">Restore default assignments? Unsaved changes will be replaced.</string>
+    <string name="ui_group_controller_help">Shared profiles and per-game calibration</string>
+    <string name="ui_group_touch_help">Layout, skin, visibility and sensitivity</string>
+    <string name="ui_group_graphics_help">Presets, resolution, frame rate and evaluation</string>
+    <string name="ui_group_display_help">HUD and on-screen information</string>
+    <string name="ui_group_aim_help">Aim assistance and sensitivity</string>
+    <string name="ui_group_extra_help">Gyroscope and volume buttons</string>
+    <string name="ui_group_diagnostic_help">Engine statistics and troubleshooting</string>
+    <string name="ui_about_help">Version, project and license</string>
+    <string name="ui_game_defaults">Use game settings</string>
+    <string name="ui_profile_help">Select an action, then press a button or move a stick. Changes are saved only when you choose Save profile.</string>
+    <string name="ui_fatal_title">Engine error</string>
+    <string name="ui_restart">Restarting game…</string>
+    <string name="ui_touch_opacity">Selected control opacity</string>
+    <string name="ui_touch_inherit">Use global transparency</string>
+    <string name="ui_touch_select">Select a control first.</string>
+</resources>

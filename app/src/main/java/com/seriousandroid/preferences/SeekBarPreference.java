@@ -104,6 +104,7 @@ public class SeekBarPreference extends DialogPreference {
             value = shouldPersist() ? getPersistedInt(mDefault) : 0;
         else
             value = defaultValue instanceof Integer ? (Integer) defaultValue : 0;
+        value = Math.max(0, Math.min(mMax, value));
         if (mValue != value) {
             mValue = value;
             notifyChanged();
@@ -141,10 +142,9 @@ public class SeekBarPreference extends DialogPreference {
         @Override
         public void onClick(View v) {
             int progress = mSeekBar.getProgress();
-            if (mValue != progress) {
+            if (mValue != progress && callChangeListener(progress)) {
                 mValue = progress;
                 persistInt(progress);
-                callChangeListener(progress);
                 notifyChanged();
             }
             getDialog().dismiss();

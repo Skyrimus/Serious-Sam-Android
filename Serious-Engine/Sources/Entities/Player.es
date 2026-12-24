@@ -5605,7 +5605,7 @@ procedures:
               otherwise() : { resume; }
             }
           }
-          m_ulFlags&=!PLF_DONTRENDER;
+          m_ulFlags&=~PLF_DONTRENDER;
         }
       // if end of entire game
       } else if (GetActionMarker()->m_paaAction==PAA_ENDOFGAME) {

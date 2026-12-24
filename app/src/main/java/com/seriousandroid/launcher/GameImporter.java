@@ -11,7 +11,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Locale;
 
-/** Import a user-owned game folder via SAF; never extract or download archives. */
+/** Importa una carpeta del usuario mediante SAF; no descarga ni extrae archivos GRO. */
 final class GameImporter {
     private GameImporter() {}
 
@@ -41,7 +41,7 @@ final class GameImporter {
             if (entry.isFile() && game.acceptsMainArchive(entry.getName())) hasMain = true;
         }
         if (!hasMain) throw new IOException("Missing " + game.archiveNames());
-        // Do not accidentally import the other game's folder.
+        // Evita importar por error la carpeta del otro juego.
         GameVariant other = game == GameVariant.TFE ? GameVariant.TSE : GameVariant.TFE;
         for (DocumentFile entry : entries) {
             if (entry.isFile() && other.acceptsMainArchive(entry.getName())) {
@@ -54,7 +54,7 @@ final class GameImporter {
             if (entry.isFile() && name != null && name.toLowerCase(Locale.ROOT).endsWith(".gro")) {
                 count += copyFile(context, entry, GamePaths.data(context, game), true, repair, game);
             } else if (entry.isDirectory() && name != null) {
-                // Original installations sometimes keep resources unpacked. Never import saves or configs.
+                // Admite recursos originales sin empaquetar, sin importar partidas ni ajustes.
                 for (String folder : new String[]{"Levels","Data","Textures","Models","Sounds","Music","Animations","Classes","Demos","Fonts"}) {
                     if (folder.equalsIgnoreCase(name)) {
                         count += copyTree(context, entry, new File(GamePaths.home(context, game), folder), 0);
@@ -91,7 +91,7 @@ final class GameImporter {
         GamePaths.mkdir(target);
         String name = safeName(source);
         if (archive) {
-            // Canonical principal name and lowercase suffix for case-sensitive native discovery.
+            // Normaliza el nombre principal y la extensión para el motor sensible a mayúsculas.
             name = game.acceptsMainArchive(name) ? game.canonicalArchiveName(name)
                     : name.substring(0, name.length() - 4) + ".gro";
         }
@@ -126,7 +126,7 @@ final class GameImporter {
                 catch (IOException e) { throw new IOException(name + ": " + e.getMessage(), e); }
             }
             if (dest.exists() && !repair) throw new IOException("Destination changed: " + name);
-            // Atomic replacement only after successful CRC verification, on the same filesystem.
+            // Reemplazo atómico en el mismo sistema de archivos tras validar el CRC.
             try { android.system.Os.rename(temp.getAbsolutePath(), dest.getAbsolutePath()); }
             catch (android.system.ErrnoException e) { throw new IOException("Cannot install " + name, e); }
             return 1;

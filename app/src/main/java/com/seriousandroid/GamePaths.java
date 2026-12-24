@@ -4,10 +4,10 @@ import android.content.Context;
 import java.io.File;
 import java.io.IOException;
 
-/** Game archives and writable engine data must never share another game's directory. */
+/** Los archivos originales y los datos modificables de cada juego se mantienen separados. */
 public final class GamePaths {
     private GamePaths() {}
-    // Same app-private lock is visible to the launcher and the game process.
+    // El bloqueo privado es compartido por el lanzador y el proceso del juego.
     private static DataLock runtimeLock;
     public static final class DataLock implements java.io.Closeable {
         private final java.io.RandomAccessFile file;

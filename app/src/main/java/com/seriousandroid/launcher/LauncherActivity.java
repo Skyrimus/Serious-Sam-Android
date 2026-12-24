@@ -5,100 +5,169 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.widget.ImageView;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import com.seriousandroid.BuildConfig;
 import com.seriousandroid.GamePaths;
+import com.seriousandroid.ui.PortUi;
+import com.seriousandroid.ui.PortNavigation;
 import com.seriousandroid.GameVariant;
 import com.seriousandroid.R;
 import com.seriousandroid.input.ControllerMonitorActivity;
 import java.util.EnumMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** The launcher never loads either engine; game activities live in private processes. */
+/** Biblioteca de juegos. Nunca carga los motores, que viven en procesos independientes. */
 public final class LauncherActivity extends Activity {
-    private static final int IMPORT_TFE = 401, IMPORT_TSE = 402, REPAIR_TFE = 403, REPAIR_TSE = 404, MAIN_TFE = 405, MAIN_TSE = 406;
+    private static final int IMPORT_TFE = 401, IMPORT_TSE = 402, REPAIR_TFE = 403, REPAIR_TSE = 404, MAIN_TFE = 405, MAIN_TSE = 406, COVER_TFE = 407, COVER_TSE = 408;
     private static final AtomicBoolean IMPORTING = new AtomicBoolean(false);
     private final EnumMap<GameVariant, TextView> status = new EnumMap<>(GameVariant.class);
     private final EnumMap<GameVariant, Button> play = new EnumMap<>(GameVariant.class);
     private final java.util.List<Button> dataActions = new java.util.ArrayList<>();
     private final EnumMap<GameVariant, Button> imports = new EnumMap<>(GameVariant.class);
 
+    private final PortNavigation navigation = new PortNavigation();
+    private final EnumMap<GameVariant, ImageView> covers = new EnumMap<>(GameVariant.class);
+    private final EnumMap<GameVariant, TextView> coverHints = new EnumMap<>(GameVariant.class);
+    private final EnumMap<GameVariant, Bitmap> coverBitmaps = new EnumMap<>(GameVariant.class);
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        render();
+    }
+
+    private void render() {
+        status.clear(); play.clear(); imports.clear(); dataActions.clear(); covers.clear(); coverHints.clear();
         ScrollView scroll = new ScrollView(this);
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        scroll.setFillViewport(true);
+        LinearLayout content = PortUi.column(this);
+        content.setBackgroundColor(PortUi.BACKGROUND);
+        int pad = PortUi.dp(this, 16);
         content.setPadding(pad, pad, pad, pad);
         scroll.addView(content);
-        android.widget.ImageView logo = new android.widget.ImageView(this);
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.seriousandroid_logo);
         logo.setContentDescription(getString(R.string.app_name));
-        logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        int logoSize = (int)(100 * getResources().getDisplayMetrics().density);
-        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(logoSize, logoSize);
-        logoParams.gravity = android.view.Gravity.CENTER_HORIZONTAL;
-        content.addView(logo, logoParams);
-        TextView header = new TextView(this);
-        header.setText(getString(R.string.app_name) + " " + com.seriousandroid.BuildConfig.VERSION_NAME);
-        header.setTextSize(28);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        header.addView(logo, new LinearLayout.LayoutParams(PortUi.dp(this, 56), PortUi.dp(this, 56)));
+        LinearLayout titles = PortUi.column(this);
+        titles.setPadding(pad, 0, 0, 0);
+        titles.addView(PortUi.text(this, getString(R.string.app_name), 24, PortUi.TEXT, true));
+        titles.addView(PortUi.text(this, BuildConfig.VERSION_NAME + "  ·  " + getString(R.string.launcher_subtitle), 13, PortUi.MUTED, false));
+        header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
         content.addView(header);
-        TextView subtitle = new TextView(this);
-        subtitle.setText(R.string.launcher_subtitle);
-        content.addView(subtitle);
+        PortUi.heading(content, R.string.ui_library);
+
+        boolean wide = getResources().getConfiguration().screenWidthDp >= 640;
+        LinearLayout games = new LinearLayout(this);
+        games.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        content.addView(games);
         for (GameVariant game : GameVariant.values()) {
             try { GamePaths.ensure(this, game); }
-            catch (java.io.IOException ignored) { /* Status remains missing until storage is available. */ }
-            TextView title = new TextView(this);
-            title.setText(game.title);
-            title.setTextSize(22);
-            title.setPadding(0, pad, 0, 0);
-            content.addView(title);
-            TextView stateView = new TextView(this);
-            content.addView(stateView);
-            status.put(game, stateView);
-            Button run = new Button(this);
-            run.setText(R.string.launcher_play);
-            run.setOnClickListener(v -> launch(game));
-            content.addView(run);
-            play.put(game, run);
-            Button importButton = new Button(this);
-            importButton.setText(R.string.launcher_import);
-            importButton.setOnClickListener(v -> pickFolder(game, false));
-            content.addView(importButton);
-            imports.put(game, importButton);
-            Button manage = new Button(this);
-            manage.setText(R.string.data_manage);
-            manage.setOnClickListener(v -> dataMenu(game));
-            content.addView(manage); dataActions.add(manage);
-            Button settings = new Button(this);
-            settings.setText(R.string.port_entry);
-            settings.setOnClickListener(v -> startActivity(new Intent(this, game.settingsActivity())));
-            content.addView(settings); dataActions.add(settings);
+            catch (java.io.IOException ignored) { /* El estado indicará que faltan datos. */ }
+            LinearLayout card = createGameCard(game, wide);
+            LinearLayout.LayoutParams lp = wide ? new LinearLayout.LayoutParams(0, -2, 1)
+                    : new LinearLayout.LayoutParams(-1, -2);
+            if (wide && game == GameVariant.TSE) lp.leftMargin = PortUi.dp(this, 12);
+            if (!wide) lp.bottomMargin = PortUi.dp(this, 12);
+            games.addView(card, lp);
         }
-        TextView shared = new TextView(this);
-        shared.setText(R.string.controllerTitle); shared.setTextSize(20); shared.setPadding(0,pad,0,0); content.addView(shared);
-        Button profiles = new Button(this);
-        profiles.setText(R.string.controller_profiles);
-        profiles.setOnClickListener(v -> startActivity(new Intent(this, com.seriousandroid.input.ControllerProfileActivity.class)));
-        content.addView(profiles);
-        Button monitor = new Button(this);
-        monitor.setText(R.string.input_monitor_title);
-        monitor.setOnClickListener(v -> startActivity(new Intent(this, ControllerMonitorActivity.class)));
-        content.addView(monitor);
-        TextView about = new TextView(this); about.setText(R.string.project_about); about.setTextSize(20); about.setPadding(0,pad,0,0); content.addView(about);
-        Button project = new Button(this);
-        project.setText(R.string.project_github);
-        project.setOnClickListener(v -> com.seriousandroid.ProjectLinks.open(this));
-        content.addView(project);
+        PortUi.heading(content, R.string.ui_shared);
+        LinearLayout tools = PortUi.column(this);
+        if (wide) tools.setOrientation(LinearLayout.HORIZONTAL);
+        content.addView(tools);
+        Button profiles = PortUi.button(this, getString(R.string.controller_profiles), false,
+                () -> startActivity(new Intent(this, com.seriousandroid.input.ControllerProfileActivity.class)));
+        Button monitor = PortUi.button(this, getString(R.string.input_monitor_title), false,
+                () -> startActivity(new Intent(this, ControllerMonitorActivity.class)));
+        for (Button tool : new Button[]{profiles, monitor}) {
+            LinearLayout.LayoutParams lp = wide ? new LinearLayout.LayoutParams(0, -2, 1) : new LinearLayout.LayoutParams(-1, -2);
+            lp.topMargin = PortUi.dp(this, 6);
+            if (wide && tool == monitor) lp.leftMargin = PortUi.dp(this, 8);
+            tools.addView(tool, lp);
+        }
+        PortUi.heading(content, R.string.project_about);
+        PortUi.addButton(content, getString(R.string.project_github), false, () -> com.seriousandroid.ProjectLinks.open(this));
         setContentView(scroll);
+        refresh();
+    }
+
+    private LinearLayout createGameCard(GameVariant game, boolean wide) {
+        LinearLayout card = PortUi.column(this);
+        card.setBackground(PortUi.surface(this, PortUi.SURFACE, 0));
+        int pad = PortUi.dp(this, 12);
+        card.setPadding(pad, pad, pad, pad);
+        ImageView cover = new ImageView(this);
+        cover.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        cover.setContentDescription(game.title);
+        cover.setBackground(PortUi.surface(this, PortUi.BACKGROUND, 0));
+        card.addView(cover, new LinearLayout.LayoutParams(-1, PortUi.dp(this, wide ? 152 : 190)));
+        covers.put(game, cover);
+        TextView hint = PortUi.text(this, "", 12, PortUi.MUTED, false);
+        hint.setGravity(Gravity.CENTER);
+        card.addView(hint); coverHints.put(game, hint);
+        showCover(game);
+        TextView title = PortUi.text(this, game.title, 19, PortUi.TEXT, true);
+        title.setPadding(0, pad, 0, 0);
+        card.addView(title);
+        card.addView(PortUi.text(this, getString(game == GameVariant.TFE ? R.string.ui_cover_tfe : R.string.ui_cover_tse), 12, PortUi.MUTED, false));
+        TextView state = PortUi.text(this, "", 14, PortUi.MUTED, false);
+        state.setPadding(0, PortUi.dp(this, 8), 0, PortUi.dp(this, 4));
+        card.addView(state); status.put(game, state);
+        play.put(game, PortUi.addButton(card, getString(R.string.launcher_play), true, () -> launch(game)));
+        imports.put(game, PortUi.addButton(card, getString(R.string.launcher_import), false, () -> pickFolder(game, false)));
+        dataActions.add(PortUi.addButton(card, getString(R.string.data_manage), false, () -> dataMenu(game)));
+        dataActions.add(PortUi.addButton(card, getString(R.string.port_entry), false,
+                () -> startActivity(new Intent(this, game.settingsActivity()))));
+        return card;
+    }
+
+    private void showCover(GameVariant game) {
+        ImageView cover = covers.get(game);
+        if (cover == null) return;
+        Bitmap bitmap = coverBitmaps.get(game);
+        if (bitmap == null) {
+            bitmap = GameCoverStore.read(this, game);
+            if (bitmap != null) coverBitmaps.put(game, bitmap);
+        }
+        if (bitmap != null) cover.setImageBitmap(bitmap);
+        else cover.setImageResource(R.drawable.seriousandroid_logo);
+        TextView hint = coverHints.get(game);
+        if (hint != null) {
+            hint.setText(R.string.ui_cover_missing);
+            hint.setVisibility(bitmap == null ? android.view.View.VISIBLE : android.view.View.GONE);
+        }
+    }
+
+    @Override public void onConfigurationChanged(Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        navigation.reset();
+        render();
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        return navigation.key(event, super::dispatchKeyEvent);
+    }
+
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        return navigation.motion(event, super::dispatchKeyEvent) || super.dispatchGenericMotionEvent(event);
     }
 
     @Override protected void onResume() {
         super.onResume();
+        navigation.reset();
         refresh();
     }
 
@@ -107,6 +176,7 @@ public final class LauncherActivity extends Activity {
         for (Button action : dataActions) action.setEnabled(!busy);
         for (GameVariant game : GameVariant.values()) {
             boolean ready = GamePaths.isReady(this, game);
+            status.get(game).setTextColor(!busy && ready ? 0xff9bd3a4 : PortUi.MUTED);
             status.get(game).setText(busy ? getString(R.string.launcher_importing)
                     : ready ? getString(R.string.launcher_ready)
                     : getString(R.string.launcher_missing, game.archiveNames()));
@@ -119,7 +189,8 @@ public final class LauncherActivity extends Activity {
     private void dataMenu(GameVariant game) {
         if (IMPORTING.get()) return;
         String[] choices = {getString(R.string.launcher_import), getString(R.string.data_verify),
-            getString(R.string.data_repair), getString(R.string.data_replace_main, game.archiveNames())};
+            getString(R.string.data_repair), getString(R.string.data_replace_main, game.archiveNames()),
+            getString(R.string.ui_cover_import), getString(R.string.ui_cover_remove)};
         new AlertDialog.Builder(this).setTitle(game.title + " — " + getString(R.string.data_manage))
             .setItems(choices, (d,w) -> {
                 switch(w) {
@@ -129,6 +200,8 @@ public final class LauncherActivity extends Activity {
                         .setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(x,y)->pickFolder(game,true)).show(); break;
                     case 3: new AlertDialog.Builder(this).setMessage(getString(R.string.data_replace_main_warning,game.archiveNames()))
                         .setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(x,y)->pickMainArchive(game)).show(); break;
+                    case 4: pickCover(game); break;
+                    case 5: GameCoverStore.remove(this, game); coverBitmaps.remove(game); showCover(game); break;
                 }
             }).setNegativeButton(android.R.string.cancel,null).show();
     }
@@ -183,8 +256,43 @@ public final class LauncherActivity extends Activity {
         }
     }
 
+    private void pickCover(GameVariant game) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("image/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try { startActivityForResult(intent, game == GameVariant.TFE ? COVER_TFE : COVER_TSE); }
+        catch (android.content.ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.launcher_no_picker, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void importCover(GameVariant game, Uri uri) {
+        if (!IMPORTING.compareAndSet(false, true)) return;
+        refresh();
+        new Thread(() -> {
+            String message;
+            try {
+                GameCoverStore.importCover(getApplicationContext(), game, uri);
+                message = getString(R.string.ui_cover_added);
+            } catch (Exception e) { message = getString(R.string.ui_cover_error, e.getMessage()); }
+            finally { IMPORTING.set(false); }
+            final String text = message;
+            runOnUiThread(() -> {
+                if (isDestroyed() || isFinishing()) return;
+                coverBitmaps.remove(game);
+                showCover(game);
+                refresh();
+                Toast.makeText(this, text, Toast.LENGTH_LONG).show();
+            });
+        }, "cover-import").start();
+    }
+
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (result == RESULT_OK && data != null && data.getData() != null
+                && (request == COVER_TFE || request == COVER_TSE)) {
+            importCover(request == COVER_TFE ? GameVariant.TFE : GameVariant.TSE, data.getData());
+            return;
+        }
         if (result != RESULT_OK || data == null || data.getData() == null
                 || (request != IMPORT_TFE && request != IMPORT_TSE && request != REPAIR_TFE && request != REPAIR_TSE && request != MAIN_TFE && request != MAIN_TSE)) return;
         if (!IMPORTING.compareAndSet(false, true)) return;

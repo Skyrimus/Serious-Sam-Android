@@ -945,7 +945,7 @@ void CRenderer::InitClippingRectangle(PIX pixMinI, PIX pixMinJ, PIX pixSizeI, PI
 }
 
 // render a 3D view to a drawport
-void RenderView(CWorld &woWorld, CEntity &enViewer,
+static void RenderViewInternal(CWorld &woWorld, CEntity *penViewer,
   CAnyProjection3D &prProjection, CDrawPort &dpDrawport)
 {
   // let the worldbase execute its render function
@@ -964,7 +964,7 @@ void RenderView(CWorld &woWorld, CEntity &enViewer,
   // take first renderer object
   CRenderer &re = _areRenderers[0];
   // set it up for rendering
-  re.re_penViewer = &enViewer;
+  re.re_penViewer = penViewer;
   re.re_pcspoViewPolygons = NULL;
   re.re_pwoWorld = &woWorld;
   re.re_prProjection = prProjection;
@@ -985,6 +985,19 @@ void RenderView(CWorld &woWorld, CEntity &enViewer,
   SetTBufferEffect(FALSE);
 }
 
+
+// Conserva la API original para entidades y scripts existentes.
+void RenderView(CWorld &woWorld, CEntity &enViewer,
+  CAnyProjection3D &prProjection, CDrawPort &dpDrawport)
+{
+  RenderViewInternal(woWorld, &enViewer, prProjection, dpDrawport);
+}
+
+void RenderViewWithoutViewer(CWorld &woWorld,
+  CAnyProjection3D &prProjection, CDrawPort &dpDrawport)
+{
+  RenderViewInternal(woWorld, NULL, prProjection, dpDrawport);
+}
 
 // Render a world with some viewer, projection and drawport. (viewer may be NULL)
 // internal version used for rendering shadows

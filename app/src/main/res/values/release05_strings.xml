@@ -25,7 +25,7 @@
     <string name="profile_cancel_capture">Cancel assignment</string>
     <string name="profile_deadzone">Dead zone (%)</string>
     <string name="profile_sensitivity">Camera sensitivity (%)</string>
-    <string name="profile_capture_hint">Tap an action to change it. Hold to clear it. Save when finished.</string>
+    <string name="profile_capture_hint">Select an action to change, clear or invert it. Save when finished.</string>
     <string name="profile_inherit">Use game settings</string>
     <string name="profile_button">Button</string>
     <string name="profile_axis">Axis</string>

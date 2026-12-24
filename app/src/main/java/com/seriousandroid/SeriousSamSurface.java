@@ -15,6 +15,7 @@ public class SeriousSamSurface extends SurfaceView implements GestureDetector.On
 	private MainActivity activity;
 	public float scale = 1.0f;
 	private String scale_FactorSet;
+	private int bufferWidth = -1, bufferHeight = -1;
 	
 	public SeriousSamSurface(Context context) {
 		this(context, null);
@@ -44,7 +45,7 @@ public class SeriousSamSurface extends SurfaceView implements GestureDetector.On
 	public SeriousSamSurface(Context context, AttributeSet attrs) {
 		super(context, attrs);
 
-		// load native library
+		// Carga la biblioteca nativa.
 		loadNativeLibrary();
 
 		gestureDetector = new GestureDetector(context, this);
@@ -85,7 +86,14 @@ public class SeriousSamSurface extends SurfaceView implements GestureDetector.On
 		super.onMeasure(widthMeasureSpec, heightMeasureSpec);
 		float width = MeasureSpec.getSize(widthMeasureSpec);
 		float height = MeasureSpec.getSize(heightMeasureSpec);
-		getHolder().setFixedSize(Math.max(1,(int) (width * scale)), Math.max(1,(int) (height * scale)));
+		int w = Math.max(1, (int) (width * scale));
+        int h = Math.max(1, (int) (height * scale));
+        // Evita recreaciones redundantes del búfer durante el layout.
+        if (w != bufferWidth || h != bufferHeight) {
+            bufferWidth = w;
+            bufferHeight = h;
+            getHolder().setFixedSize(w, h);
+        }
 	}
 
 	public float getScale() {

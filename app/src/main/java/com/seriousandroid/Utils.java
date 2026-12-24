@@ -14,11 +14,8 @@ public class Utils {
 	}
 
     static boolean isPhysicalController(InputDevice device) {
-        if (device == null || device.isVirtual()) return false;
-        return device.supportsSource(InputDevice.SOURCE_GAMEPAD)
-                || device.supportsSource(InputDevice.SOURCE_JOYSTICK)
-                || (device.supportsSource(InputDevice.SOURCE_DPAD)
-                    && device.getKeyboardType() != InputDevice.KEYBOARD_TYPE_ALPHABETIC);
+        return device != null && !device.isVirtual()
+                && com.seriousandroid.input.ControllerDevices.isController(device);
     }
 
 	static boolean isThereControllers() {

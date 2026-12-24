@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.IntConsumer;
 
-/** One navigation edge per logical action, even when Android reports a key and an axis. */
+/** Una acción por pulsación, incluso si Android notifica una tecla y un eje. */
 public final class NetricsaInputState {
     private static final long CROSS_SOURCE_GAP_MS = 60;
     private final Map<Integer, Integer> keys = new HashMap<>();
@@ -42,8 +42,8 @@ public final class NetricsaInputState {
         for (int action : active) {
             if (!held.add(action)) continue;
             Long previous = lastRelease.get(action);
-            // Some drivers deliver the digital and analog pulses without overlap.
-            // Only coalesce a very short cross-source gap; same-source taps stay responsive.
+            // Algunos controladores emiten pulsos digitales y analógicos sin solaparlos.
+            // Solo combina intervalos breves entre fuentes distintas; conserva pulsaciones rápidas.
             if (previous != null && lastWasAxis.get(action) != fromAxis
                     && now >= previous && now - previous < CROSS_SOURCE_GAP_MS) continue;
             lastWasAxis.put(action, fromAxis);
@@ -51,7 +51,7 @@ public final class NetricsaInputState {
         }
     }
 
-    /** Schmitt trigger: noise near the press threshold cannot re-arm a held axis. */
+    /** Histéresis: el ruido cerca del umbral no rearma un eje pulsado. */
     public static boolean pressed(float value, boolean wasPressed) {
         return value >= (wasPressed ? .35f : .65f);
     }

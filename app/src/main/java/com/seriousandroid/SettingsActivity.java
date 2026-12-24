@@ -17,6 +17,10 @@ import com.seriousandroid.input.ControllerProfileActivity;
 import com.seriousandroid.graphics.GraphicsPresets;
 import com.seriousandroid.graphics.PerformanceEvaluator;
 import java.util.List;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.MenuItem;
+import com.seriousandroid.ui.PortNavigation;
 
 public abstract class SettingsActivity extends PreferenceActivity {
     public static final class Tfe extends SettingsActivity {
@@ -26,16 +30,32 @@ public abstract class SettingsActivity extends PreferenceActivity {
         @Override protected GameVariant variant() { return GameVariant.TSE; }
     }
     protected abstract GameVariant variant();
+    private final PortNavigation navigation = new PortNavigation();
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		GameRuntime.select(variant());
         super.onCreate(savedInstanceState);
         setTitle(getString(R.string.port_settings) + " — " + variant().title);
-		getFragmentManager().beginTransaction().replace(android.R.id.content, new MyPreferenceFragment()).commit();
+		if (getActionBar() != null) getActionBar().setDisplayHomeAsUpEnabled(true);
+        if (savedInstanceState == null) getFragmentManager().beginTransaction()
+                .replace(android.R.id.content, new MyPreferenceFragment()).commit();
 	}
 
-	public static class MyPreferenceFragment extends PreferenceFragment {
+    @Override public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == android.R.id.home) { finish(); return true; }
+        return super.onOptionsItemSelected(item);
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        return navigation.key(event, super::dispatchKeyEvent);
+    }
+
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        return navigation.motion(event, super::dispatchKeyEvent) || super.dispatchGenericMotionEvent(event);
+    }
+
+    public static class MyPreferenceFragment extends PreferenceFragment {
         private Preference preset,cap,benchmark;
         private SharedPreferences prefs(){return GameRuntime.preferences(getActivity());}
         private Preference add(PreferenceGroup category,int title,int summary,Runnable action){Preference p=new Preference(getActivity());p.setTitle(title);p.setSummary(summary);p.setOnPreferenceClickListener(v->{action.run();return true;});category.addPreference(p);return p;}
@@ -61,7 +81,7 @@ public abstract class SettingsActivity extends PreferenceActivity {
             PerformanceEvaluator.cancel();prefs().edit().putInt("port_fps_limit",limits[w]).putString("port_preset","custom").apply();refreshNewSettings();}).show();}
         private void benchmarkDialog(){
             if(PerformanceEvaluator.running()){new AlertDialog.Builder(getActivity()).setMessage(PerformanceEvaluator.result(getActivity())).setPositiveButton(android.R.string.ok,null).setNeutralButton(R.string.gfx_cancel_test,(d,w)->{PerformanceEvaluator.cancel();refreshNewSettings();}).show();return;}
-            final int cap=prefs().getInt("port_fps_limit",0); final int target=cap==30?30:60;
+            final int cap=prefs().getInt("port_fps_limit",0); final int target=cap==30?30:60; // Los umbrales actuales del motor son 30 y 60 FPS.
             new AlertDialog.Builder(getActivity()).setTitle(R.string.gfx_evaluator).setMessage(getString(R.string.gfx_test_explain,target)+"\n\n"+PerformanceEvaluator.result(getActivity()))
                 .setPositiveButton(R.string.gfx_start_test,(d,w)->{PerformanceEvaluator.arm(getActivity(),target);refreshNewSettings();message(getString(R.string.gfx_test_armed));})
                 .setNegativeButton(android.R.string.cancel,null).show();
@@ -78,7 +98,7 @@ public abstract class SettingsActivity extends PreferenceActivity {
             PreferenceGroup controllers = (PreferenceGroup)findPreference("group_controller");
             add(controllers, R.string.controller_profiles, R.string.profile_capture_hint, () ->
                     startActivity(new Intent(getActivity(), ControllerProfileActivity.class))).setOrder(-200);
-            add(controllers, R.string.input_monitor_title, R.string.input_monitor_summary, () ->
+            add((PreferenceGroup)findPreference("group_diagnostic"), R.string.input_monitor_title, R.string.input_monitor_summary, () ->
                     startActivity(new Intent(getActivity(), ControllerMonitorActivity.class))).setOrder(100);
             Preference netricsa = new Preference(getActivity());
             netricsa.setTitle(R.string.netricsa_controls); netricsa.setSummary(R.string.netricsa_controls_help);
@@ -98,6 +118,7 @@ public abstract class SettingsActivity extends PreferenceActivity {
             });
             PreferenceScreen project = getPreferenceManager().createPreferenceScreen(getActivity());
             project.setTitle(R.string.project_about);
+            project.setSummary(R.string.ui_about_help);
             project.setOrder(1000);
             getPreferenceScreen().addPreference(project);
             Preference version = new Preference(getActivity()); version.setTitle(R.string.port_version);

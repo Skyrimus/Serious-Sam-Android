@@ -7,6 +7,8 @@ public class ButtonSet
 	public List<ButtonSet> ButtonSet;
 	public String bitmap, type, action;
 	public int h, w;
+    // Nulo en los perfiles antiguos: hereda la transparencia global.
+    public Integer opacity;
 	public float x, y;
 	public ButtonSet(String buttonType_, float x_, float y_, int h_, int w_, String bitmap_, String keycode_) { 
 		type = buttonType_;

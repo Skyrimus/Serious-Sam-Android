@@ -178,7 +178,6 @@ CTString ReadTextLine(CTStream &strm, const CTString &strKeyword, BOOL bTranslat
 void CControls::Load_t( CTFileName fnFile)
 {
   char achrLine[ 1024];
-  char achrName[ 1024];
   char achrID[ 1024];
   char achrActionName[ 1025];
   
@@ -196,11 +195,10 @@ void CControls::Load_t( CTFileName fnFile)
     achrLine[0] = 0;
     achrID[0] = 0;
     strmFile.GetLine_t( achrLine, 1024);
-    sscanf( achrLine, "%s", achrID);
+    sscanf( achrLine, "%1023s", achrID);
     // if name
     if( CTString( achrID) == "Name") {
-      // name is obsolete, just skip it
-      sscanf( achrLine, "%*[^\"]\"%1024[^\"]\"", achrName);
+      // Campo antiguo: se ignora sin copiar su contenido.
     
     // if this is button action
     } else if( CTString( achrID) == "Button") {

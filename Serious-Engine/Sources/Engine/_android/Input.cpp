@@ -138,7 +138,9 @@ void CInput::GetInput(BOOL bPreScan) {}
 void CInput::ClearInput(void) {}
 
 const CTString &CInput::GetAxisTransName(INDEX iAxisNo) const {
-  return "GetAxisTransName";
+  // La referencia debe apuntar a una cadena con vida util permanente.
+  static const CTString strAxisName("GetAxisTransName");
+  return strAxisName;
 }
 
 

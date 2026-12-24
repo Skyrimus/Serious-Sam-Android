@@ -121,7 +121,8 @@ static __forceinline CTStream &operator>>(CTStream &strm, TGAHeader &t) {
   strm>>t.IdLength;
   strm>>t.ColorMapType;
   strm>>t.ImageType;
-  strm>>t.ColorMapSpec[5];
+  // La especificacion del mapa de color ocupa cinco bytes consecutivos.
+  strm.Read_t(t.ColorMapSpec, sizeof(t.ColorMapSpec));
   strm>>t.Xorigin;
   strm>>t.Yorigin;
   strm>>t.Width;
@@ -136,7 +137,7 @@ static __forceinline CTStream &operator<<(CTStream &strm, const TGAHeader &t) {
   strm<<t.IdLength;
   strm<<t.ColorMapType;
   strm<<t.ImageType;
-  strm<<t.ColorMapSpec[5];
+  strm.Write_t(t.ColorMapSpec, sizeof(t.ColorMapSpec));
   strm<<t.Xorigin;
   strm<<t.Yorigin;
   strm<<t.Width;

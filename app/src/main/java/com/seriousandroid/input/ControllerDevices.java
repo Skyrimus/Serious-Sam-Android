@@ -5,14 +5,15 @@ import android.view.InputDevice;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Enumerates devices exposed by Android; no brand or layout assumptions. */
+/** Enumera los dispositivos de Android sin asumir marca ni distribución. */
 public final class ControllerDevices {
     private ControllerDevices() {}
 
     public static boolean isController(InputDevice device) {
         return device != null && (device.supportsSource(InputDevice.SOURCE_GAMEPAD)
                 || device.supportsSource(InputDevice.SOURCE_JOYSTICK)
-                || device.supportsSource(InputDevice.SOURCE_DPAD));
+                || (!device.isVirtual() && device.supportsSource(InputDevice.SOURCE_DPAD)
+                && device.getKeyboardType() != InputDevice.KEYBOARD_TYPE_ALPHABETIC));
     }
 
     public static List<InputDevice> connected() {

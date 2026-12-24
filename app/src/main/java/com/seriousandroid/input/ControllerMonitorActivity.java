@@ -14,10 +14,12 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.seriousandroid.R;
+import com.seriousandroid.ui.PortUi;
+import android.view.MenuItem;
 
 import java.util.Locale;
 
-/** Diagnostic screen only. Does not forward events to JNI or change gameplay. */
+/** Pantalla de diagnóstico: no envía entradas a JNI ni modifica el juego. */
 public final class ControllerMonitorActivity extends Activity
         implements InputManager.InputDeviceListener {
     private InputManager inputManager;
@@ -29,17 +31,16 @@ public final class ControllerMonitorActivity extends Activity
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setTitle(R.string.input_monitor_title);
+        if (getActionBar() != null) getActionBar().setDisplayHomeAsUpEnabled(true);
         inputManager = (InputManager) getSystemService(Context.INPUT_SERVICE);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(PortUi.BACKGROUND);
         int padding = (int) (16 * getResources().getDisplayMetrics().density + 0.5f);
         root.setPadding(padding, padding, padding, padding);
 
-        Button close = new Button(this);
-        close.setText(R.string.input_monitor_close);
-        close.setOnClickListener(v -> finish());
-        root.addView(close);
+        PortUi.addButton(root, getString(R.string.input_monitor_close), false, this::finish);
 
         addText(root, R.string.input_monitor_hint, false);
         LinearLayout columns = new LinearLayout(this);
@@ -79,6 +80,11 @@ public final class ControllerMonitorActivity extends Activity
         view.setPadding(0, spacing, 0, spacing);
         parent.addView(view);
         return view;
+    }
+
+    @Override public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == android.R.id.home) { finish(); return true; }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override
@@ -122,7 +128,7 @@ public final class ControllerMonitorActivity extends Activity
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         int code = event.getKeyCode();
-        // Leave system navigation and volume handling intact.
+        // Respeta la navegación y el volumen del sistema.
         if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_HOME
                 || code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN
                 || code == KeyEvent.KEYCODE_VOLUME_MUTE || code == KeyEvent.KEYCODE_POWER) {

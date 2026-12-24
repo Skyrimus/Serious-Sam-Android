@@ -1,111 +1,203 @@
-<p align="center"><img src="app/src/main/res/drawable-nodpi/seriousandroid_logo.png" alt="SeriousAndroid logo" width="144"></p>
-
 # SeriousAndroid
+
+![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android)
+![Architecture](https://img.shields.io/badge/Target-ARM64-blue)
+![Language](https://img.shields.io/badge/Language-C%2B%2B-00599C?logo=cplusplus)
+![Language](https://img.shields.io/badge/Language-Java-orange)
+![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
+![Version](https://img.shields.io/badge/Version-0.5-yellow)
 
 **Classic gameplay. Modern handheld experience.**
 
-![Version](https://img.shields.io/badge/version-0.5-yellow) ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android) ![ABI](https://img.shields.io/badge/ABI-ARM64%20%2F%20ARM32-blue) ![Status](https://img.shields.io/badge/status-release%20candidate-orange)
+[English](README.md) | [Español](README.es.md)
 
-**English** · [Español](README.es.md) · [Releases](https://github.com/mnarvaezl1999/Serious-Android/releases) · [Issues](https://github.com/mnarvaezl1999/Serious-Android/issues)
+<p align="center"><img src="app/src/main/res/drawable-nodpi/seriousandroid_logo.png" alt="SeriousAndroid" width="128"></p>
 
-SeriousAndroid is an unofficial open-source native Android port of Serious Sam Classic, based on Croteam's Serious Engine and previous open-source Android work. One application runs both encounters, with independent native runtimes and game data. Development focuses on handheld Android devices, particularly the Retroid Pocket 6 (RP6), without emulation.
+## About
+
+SeriousAndroid is an unofficial open-source native Android port of Serious Sam Classic based on Croteam's Serious Engine and previous open-source Android work. It focuses on controller support, handheld usability, performance and maintainability without emulation.
+
+Both encounters run in one APK (`com.seriousandroid`), with independent native runtimes, game data and settings.
 
 ## Supported games
 
-| Game | Main archive recognized by the launcher |
-| --- | --- |
-| Serious Sam Classic: The First Encounter (TFE) | `1_00_a.gro` or `1_00c.gro` |
-| Serious Sam Classic: The Second Encounter (TSE) | `SE1_00.gro` |
+- Serious Sam Classic: The First Encounter (TFE)
+- Serious Sam Classic: The Second Encounter (TSE)
 
-A recognized main archive is not a complete installation. Supply the original compatible PC game files; commercial game assets are not included. HD and XBLA editions are not supported targets.
+The HD and XBLA versions are not supported game assets.
 
-## Features in 0.5
+## Development goals
 
-| Area | Current implementation |
-| --- | --- |
-| Unified launcher | Two games in one APK; separate runtimes, game data and saves |
-| Game data | Android folder picker, archive import, CRC checks, repair and individual main-archive replacement |
-| Physical controls | Button and axis capture, shared JSON profiles, import/export, dead zone, sensitivity and axis inversion |
-| Touch controls | Classic, Serious and Minimal skins; move, resize, add or remove buttons; automatic visibility, Always or Never |
-| NETRICSA | Controller navigation for messages, categories and text pages; key/axis deduplication and one action per press |
-| Graphics | Presets, internal resolution, texture/effect settings, FPS cap and 30-second gameplay performance evaluation |
-| Port settings | Separate categories for physical controls, touch, graphics, display, aim assist, additional input and diagnostics |
-| Localization | English and Spanish port interface; original game text depends on installed assets |
+- Native ARM64 and ARM32 execution.
+- Accessible physical controller mapping, JSON profiles, calibration and reliable navigation.
+- Editable touch layouts, skins, individual opacity and automatic visibility.
+- Original classic game assets, an integrated importer and archive integrity checks.
+- Graphics presets, internal resolution, FPS limits and performance evaluation.
+- Consistent English and Spanish interfaces, a handheld-oriented launcher and original cover support.
+- Stability, reproducible builds, maintainable source code and future multiplayer compatibility.
 
-**Status:** 0.5 is a personal-use release candidate. An earlier APK has been built and tested on the RP6. The latest input changes, other controllers, full game compatibility and performance still require device testing. Check the Releases page for published builds; this README does not imply that a new APK has already been uploaded.
+## Project status
 
-## Installation and first run
+Version 0.5 is the first public-release candidate. Previous builds were compiled and tested on the Retroid Pocket 6. This revision adds a shared dark theme, categorized mapper, original-cover import, native stability fixes and CI configuration. The latest complete APK and the new changes still require build and physical-device verification before public distribution.
 
-1. Install the SeriousAndroid APK (`com.seriousandroid`). Android 7.0 / API 24 or later is the configured minimum; actual compatibility varies by device.
-2. Copy each original PC game's `.gro` files to its own folder accessible to Android. Include the original `Levels` folder for TFE if supplied by your installation.
-3. In the launcher, select **Import game folder** for the corresponding game, choose its folder and grant access. Import copies the files; it does not delete the source.
-4. Open **Game data → Verify game files**. Use repair or replace the main archive if needed. Close the running game before repairing it.
-5. Select **Play**. To configure controls or graphics, open **Port** in the launcher or **PORT** in the in-game options menu.
+## Target devices
 
-Install an update over the existing APK with the same signing certificate to preserve data. Previous ports' saves and settings are not automatically migrated. Back up important data before changing installations.
+Development initially focuses on Android handhelds, particularly the Retroid Pocket 6. Integrated, USB and Bluetooth controllers are supported by the input system; compatibility varies by device. Android 7.0 (API 24) is the configured minimum. Other devices require testing.
+
+## Installation
+
+SeriousAndroid requires a legitimate copy of the original PC games. Commercial game assets are not included. APKs, when published, are available through [GitHub Releases](https://github.com/mnarvaezl1999/Serious-Android/releases). Install the single APK once, then import each game separately.
+
+### Serious Sam Classic: The First Encounter
+
+1. Obtain a legitimate copy of [TFE](https://store.steampowered.com/app/41050/Serious_Sam_Classic_The_First_Encounter/).
+2. Locate the game installation and copy its original `.gro` files and `Levels/` directory, if present, to a folder accessible to Android.
+3. Open SeriousAndroid, select **Import game folder** under TFE and grant access to that folder.
+4. In **Game data**, verify or repair the installed archives and choose **Play**.
+
+The original main archive can be `1_00_a.gro` or `1_00c.gro`. Do not rename or mix editions. Example layout (other legitimate releases may differ):
+
+```text
+SeriousSamTFE/
+├── Levels/            (if provided)
+├── 1_00_a.gro         (or 1_00c.gro)
+├── 1_00_music.gro
+├── 1_00_scripts.gro   (name may vary)
+├── 1_00_ExtraTools.gro
+└── 1_04_patch.gro
+```
+
+### Serious Sam Classic: The Second Encounter
+
+1. Obtain a legitimate copy of [TSE](https://store.steampowered.com/app/41060/Serious_Sam_Classic_The_Second_Encounter/).
+2. Copy its original `.gro` files to a separate folder accessible to Android.
+3. Select **Import game folder** under TSE, grant access, verify the data and choose **Play**.
+
+```text
+SeriousSamTSE/
+├── SE1_00.gro
+├── SE1_00_Extra.gro
+├── SE1_00_ExtraTools.gro
+├── SE1_00_Levels.gro
+├── SE1_00_Logo.gro
+├── SE1_00_Music.gro
+├── 1_04_patch.gro
+└── 1_07_tools.gro
+```
+
+File names and optional archives depend on the edition. CRC checks detect damaged installed files but do not guarantee completeness. Never mix TFE and TSE assets. The importer copies files without deleting their source. Install updates with the same signing certificate and back up important data.
+
+### Controls and graphics
+
+- **Port → Physical controller:** assign actions, calibrate, save and export/import shared JSON profiles. One gameplay controller is active at a time. Conflicting assignments can be explicitly accepted.
+- **Port → Touch controls:** choose Auto, Always or Never; open the editor in gameplay to move, resize, add or remove controls and set per-control opacity. Select Auto manually if an earlier preference was Always. The three skins and existing JSON layouts are preserved.
+- **NETRICSA:** use the D-pad/sticks, L1/R1, L2/R2 and face buttons; B/START closes the interface. The console-inspired navigation does not reproduce the XBLA interface.
+- **Port → Graphics:** choose a preset and run the 30-second performance evaluation (30/60 FPS target). Apply any recommendation only after confirmation.
+- **Game data → Choose original cover:** select a locally available cover image for each classic game. Covers remain on the device, are optimized to at most 768 px on the longest side, and are not redistributed with the APK.
 
 ### Storage layout
 
 | Data | Location |
-| --- | --- |
-| Original game archives | `Android/obb/com.seriousandroid/{sstfe,sstse}/` |
-| Writable game data and saves | `Android/data/com.seriousandroid/files/{sstfe,sstse}/` |
-| Touch layout | `MobileControls/TouchControls.json` inside each writable game directory |
-| Shared physical profiles | App-private `files/controller-profiles/`; use Export JSON for backups |
+|---|---|
+| Original archives | `Android/obb/com.seriousandroid/{sstfe,sstse}/` |
+| Writable data and saves | `Android/data/com.seriousandroid/files/{sstfe,sstse}/` |
+| Touch layout | `MobileControls/TouchControls.json` in each writable directory |
+| Shared controller profiles | App-private `files/controller-profiles/` |
+| Covers | App-private `files/cover-sstfe.png`, `files/cover-sstse.png` |
 
-Android may restrict direct access to the app's directories; use the built-in importer/exporter instead.
+## Building from source
 
-## Controls
+### Requirements
 
-- **Port → Physical controller:** select a device, assign an action by pressing a button or moving an axis, calibrate and save. Profiles are shared by both games; the current gameplay mapper uses one active controller.
-- **Port → Touch controls:** select **Auto** to hide the overlay when a controller is detected or used. It returns after disconnection; **Always** and **Never** override Auto. Existing preferences are preserved, so select Auto manually if an older install is set to Always. Visibility is configured separately for each game.
-- **Edit touch layout:** open it from Port and return to gameplay. The overlay remains visible while editing. Move, resize or add buttons and save; each game has its own layout.
-- **NETRICSA:** D-pad left/right changes messages, up/down scrolls lines; L1/R1 changes category; L2/R2 and the right stick scroll pages. A marks read and advances, X selects the next unread message, Y opens statistics, B/START closes it. Navigation uses discrete presses rather than automatic repeats. The mapping is console-inspired, not an exact XBLA recreation.
-
-## Graphics
-
-Choose a preset in **Port → Graphics**. Start with Quality at 60 FPS on the RP6, then test in a demanding gameplay area. The evaluator measures actual frame timing during 30 seconds of gameplay and suggests a preset; applying the suggestion requires confirmation. Results depend on the game, device and scene.
-
-## Build from source
-
-| Component | Configuration |
-| --- | --- |
+| Component | Version |
+|---|---|
 | JDK | 17 |
-| Gradle wrapper / AGP | 8.9 / 8.7.2 |
-| Android SDK | compile/target 30; min 24 |
-| NDK / CMake | 27.0.12077973 / 3.22.1 |
-| ABI | `arm64-v8a`, `armeabi-v7a` |
+| Gradle Wrapper | 8.9 |
+| Android Gradle Plugin | 8.7.2 |
+| Android SDK | compile / target 30, min 24 |
+| Android Build Tools | 34.0.0 |
+| Android NDK | 27.0.12077973 |
+| CMake | 3.22.1 |
+| ABI | arm64-v8a, armeabi-v7a |
 
-Clone this repository, open it in Android Studio, install the configured SDK/NDK/CMake versions and sync Gradle. On Windows:
+### Clone the repository
 
-```powershell
-.\gradlew.bat :app:assembleRelease -PdevSigning --no-configuration-cache --no-parallel --stacktrace
+```bash
+git clone --recurse-submodules https://github.com/mnarvaezl1999/Serious-Android.git
+cd Serious-Android
+git submodule update --init --recursive
 ```
 
-On Linux/macOS, use `./gradlew` with the same arguments if the build environment is configured; those hosts have not been verified here. The output is in `app/build/outputs/apk/release/`. For local tests, `-PdevSigning` uses the local Android debug certificate. The current SDK target is intended for sideloading; it is not a claim of Play Store eligibility. Keep the signing key consistent for updates. For distribution, use your own release key and review the SDK and signing requirements separately. Do not commit keys, credentials, commercial GROs or personal save files.
+### Using Android Studio
 
-Run Java unit tests on Windows:
+1. Install [Android Studio](https://developer.android.com/studio), open the repository and configure JDK 17.
+2. Install the SDK, NDK and CMake packages shown above and let Gradle sync.
+3. Connect an Android device with USB debugging enabled. Use the unified `app` module.
 
-```powershell
-.\gradlew.bat :app:testReleaseUnitTest -PdevSigning --no-configuration-cache --no-parallel
+### Using the command line
+
+Install the Android SDK Command-line Tools and required packages:
+
+```bash
+sdkmanager "platforms;android-30" "build-tools;34.0.0" "ndk;27.0.12077973" "cmake;3.22.1" "platform-tools"
+sdkmanager --licenses
 ```
 
-See [Unified architecture](docs/UNIFIED-ARCHITECTURE.md) for the runtime design. Automated CI and permanent release signing are not yet established.
+On Windows (the reference build host):
+
+```powershell
+.\gradlew.bat :app:testReleaseUnitTest :app:assembleRelease -PdevSigning --no-configuration-cache --no-parallel --stacktrace
+```
+
+Output: `app/build/outputs/apk/release/`. `local.properties` must point to your SDK. Other host platforms need separate verification; the build includes host-specific native code generation tools.
+
+### APK signing
+
+`-PdevSigning` uses the local debug certificate for tests. For public standalone distribution, configure your private release key through `signing.properties.example` (copy it to ignored `signing.properties`) or the supported environment variables. Build with:
+
+```powershell
+.\gradlew.bat :app:assembleRelease -PstandaloneRelease --no-configuration-cache --no-parallel --stacktrace
+```
+
+Keep all keys and credentials outside version control. Changing the certificate prevents an in-place update. The current target SDK is for sideloading, not a claim of Google Play eligibility.
+
+### GitHub Actions
+
+The [CI workflow](.github/workflows/android-ci.yml) configures Windows builds, unit tests and development-signed test artifacts. CI does not publish public releases automatically. See [Actions](https://github.com/mnarvaezl1999/Serious-Android/actions) for run status and [release validation](docs/RELEASE-QUALITY-0.5.md) for the test checklist.
 
 ## Roadmap
 
-- **0.5 — stability:** validate both games, input, touch layouts, graphics and data recovery on physical hardware.
-- **Next:** refine controller mapping and calibration, frame pacing, touch profiles and compatibility; establish reproducible builds and CI.
-- **Future networking:** validate LAN and direct-IP play, then evaluate dedicated self-hosted servers and Android/PC crossplay. Cross-platform compatibility is not yet verified or promised.
+- [x] Create the SeriousAndroid project and unify both encounters in a single APK.
+- [x] Implement independent project versioning.
+- [x] Add physical controller mapping and JSON profiles.
+- [x] Add touch layout editing, skins and automatic visibility.
+- [x] Add NETRICSA controller navigation and input deduplication.
+- [x] Add graphics presets and a gameplay performance evaluator.
+- [x] Add a shared UI theme and local cover import.
+- [x] Add native stability fixes and a CI workflow configuration.
+- [ ] Validate the 0.5 candidate on physical devices and complete CI.
+- [ ] Publish the signed first public release.
+- [ ] Extend controller compatibility, haptics, combinations and response curves.
+- [ ] Measure and improve performance, frame pacing, memory and input latency.
+- [ ] Evaluate modern SDK and rendering technologies.
+- [ ] Validate LAN and direct-IP multiplayer; evaluate self-hosted dedicated servers and Android/PC crossplay.
 
 ## Contributing
 
-Report issues with the app version, game edition, device model, Android version, controller type, reproduction steps and relevant logs. For archive problems, attach the verification report, not commercial files. Contributions are welcome through the [project repository](https://github.com/mnarvaezl1999/Serious-Android).
+Contributions, bug reports and pull requests are welcome. Include the device model, Android version, encounter, app version, controller, reproduction steps and relevant logs. Never attach commercial assets or credentials.
 
-## Credits and license
+[Report an issue](https://github.com/mnarvaezl1999/Serious-Android/issues)
 
-- [Mauricio Narváez](https://github.com/mnarvaezl1999) — SeriousAndroid maintainer.
+## Credits
+
 - [Croteam](https://github.com/Croteam-official/Serious-Engine) — original Serious Engine.
-- [Contributors](CONTRIBUTORS.txt) — previous Android port authors and contributors.
+- [Mauricio Narváez](https://github.com/mnarvaezl1999) — SeriousAndroid maintainer.
+- [Contributors](CONTRIBUTORS.txt) — historical Android port authors and other contributors.
 
-The project preserves original copyright notices and third-party attributions. Serious Engine is licensed under the [GNU GPL v2](Serious-Engine/LICENSE); see the repository's license notices for other components. Original commercial assets are not distributed. Serious Sam and associated trademarks belong to their respective owners. SeriousAndroid is not affiliated with or endorsed by Croteam.
+## License
+
+SeriousAndroid preserves original licenses and third-party attributions. Serious Engine is licensed under the [GNU General Public License version 2](Serious-Engine/LICENSE). Original commercial game assets and cover art are not distributed with this project. Serious Sam and associated trademarks belong to their respective owners. This is an unofficial community project and is not affiliated with or endorsed by Croteam.
+
+---
+
+**SeriousAndroid — Classic gameplay. Modern handheld experience.**

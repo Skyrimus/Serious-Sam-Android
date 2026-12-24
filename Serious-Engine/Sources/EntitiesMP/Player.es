@@ -6528,14 +6528,14 @@ procedures:
               on (EKilledEnemy) : { pass; }
               on (ECenterMessage) : { pass; }
               on (EPostLevelChange) : { 
-                m_ulFlags&=!PLF_DONTRENDER;
+                m_ulFlags&=~PLF_DONTRENDER;
                 m_bEndOfLevel = FALSE;
                 pass; 
               }
               otherwise() : { resume; }
             }
           }
-          m_ulFlags&=!PLF_DONTRENDER;
+          m_ulFlags&=~PLF_DONTRENDER;
         }
       // if end of entire game
       } else if (GetActionMarker()->m_paaAction==PAA_ENDOFGAME) {

@@ -10,7 +10,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-/** Versioned, portable JSON. Same hardware profile is used by both native runtimes. */
+/** JSON versionado y portable. Ambos motores comparten el perfil del mando. */
 public final class ControllerProfile {
     public static final String[] ACTIONS = {"Fire", "Use", "Jump", "Crouch", "Reload", "PrevWeapon", "NextWeapon", "Flip", "SeriousBomb", "Computer", "Tab", "DropMoney", "ZoomIn", "ZoomOut", "Pause", "Console"};
     public static final String[] AXES = {"MoveX", "MoveY", "LookX", "LookY"};
@@ -21,7 +21,7 @@ public final class ControllerProfile {
     }
     public final Map<String,Binding> buttons = new LinkedHashMap<>();
     public final Map<String,Binding> axes = new LinkedHashMap<>();
-    public int deadZone = -1, sensitivity = -1; // inherit port settings when unset
+    public int deadZone = -1, sensitivity = -1; // hereda los ajustes del port si no se establece un valor
     public static ControllerProfile defaults() {
         ControllerProfile p = new ControllerProfile();
         int[] keys={KeyEvent.KEYCODE_BUTTON_R1,KeyEvent.KEYCODE_BUTTON_R2,KeyEvent.KEYCODE_BUTTON_A,KeyEvent.KEYCODE_BUTTON_B,

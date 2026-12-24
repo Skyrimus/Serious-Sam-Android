@@ -1,35 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
-    <PreferenceScreen android:key="group_controller" android:title="@string/controllerTitle">
+    <PreferenceScreen android:key="group_controller" android:summary="@string/ui_group_controller_help" android:title="@string/controllerTitle">
         <com.seriousandroid.preferences.SeekBarPreference android:defaultValue="20" android:key="ctrl_deadZone" android:max="100" android:summary="%s%%" android:text="%" android:title="@string/controllerDeadZone" />
         <com.seriousandroid.preferences.SeekBarPreference android:defaultValue="100" android:key="ctrl_aimSensibility" android:max="200" android:summary="%s%%" android:text="%" android:title="@string/controllerViewSens" />
     </PreferenceScreen>
-    <PreferenceScreen android:key="group_touch" android:title="@string/settings_touch">
+    <PreferenceScreen android:key="group_touch" android:summary="@string/ui_group_touch_help" android:title="@string/settings_touch">
         <ListPreference android:defaultValue="Auto" android:entries="@array/ShowTouchControllerEntries" android:entryValues="@array/AutoYesNo" android:key="showTouchController" android:summary="%s" android:title="@string/showTouchController" />
         <com.seriousandroid.preferences.SeekBarPreference android:defaultValue="100" android:key="aimView_sensibility" android:max="200" android:summary="%s%%" android:text="%" android:title="@string/dragSens" />
         <com.seriousandroid.preferences.SeekBarPreference android:defaultValue="50" android:key="input_opacity" android:max="100" android:summary="%s%%" android:text="%" android:title="@string/inputOpacity" />
         <ListPreference android:key="touch_skin" android:defaultValue="serious" android:title="@string/touch_skin" android:summary="%s" android:entries="@array/touch_skin_entries" android:entryValues="@array/touch_skin_values" />
         <Preference android:key="touch_edit" android:title="@string/touch_edit" android:summary="@string/touch_edit_help" />
     </PreferenceScreen>
-    <PreferenceScreen android:key="group_graphics" android:title="@string/graphics">
+    <PreferenceScreen android:key="group_graphics" android:summary="@string/ui_group_graphics_help" android:title="@string/graphics">
         <ListPreference android:defaultValue="Full" android:entries="@array/ResolutionScaleFactorEntries" android:entryValues="@array/FullHalf" android:key="scale_FactorSet" android:summary="%s" android:title="@string/screenResolution" />
     </PreferenceScreen>
-    <PreferenceScreen android:key="group_display" android:title="@string/settings_display">
+    <PreferenceScreen android:key="group_display" android:summary="@string/ui_group_display_help" android:title="@string/settings_display">
         <ListPreference android:defaultValue="On" android:entries="@array/DinamicUIScaleEntries" android:entryValues="@array/OnOff" android:key="din_uiScale" android:summary="%s" android:title="@string/dinUIScale" />
         <ListPreference android:defaultValue="On" android:entries="@array/DrawBannerScaleEntries" android:entryValues="@array/OnOff" android:key="ui_drawBanner" android:summary="%s" android:title="@string/banner" />
     </PreferenceScreen>
-    <PreferenceScreen android:key="group_aim" android:title="@string/aimAssistTitle">
+    <PreferenceScreen android:key="group_aim" android:summary="@string/ui_group_aim_help" android:title="@string/aimAssistTitle">
         <CheckBoxPreference android:defaultValue="true" android:key="useAimAssist" android:summary="@string/aimAssistDescription" android:title="@string/useAimAssist" />
         <com.seriousandroid.preferences.SeekBarPreference android:defaultValue="100" android:key="autoAimSens" android:max="100" android:summary="%s%%" android:text="%" android:title="@string/aimAssistSens" />
     </PreferenceScreen>
-    <PreferenceScreen android:key="group_extra" android:title="@string/settings_extra_input">
+    <PreferenceScreen android:key="group_extra" android:summary="@string/ui_group_extra_help" android:title="@string/settings_extra_input">
         <CheckBoxPreference android:defaultValue="false" android:key="use_gyroscope" android:summary="@string/gyroDescription" android:title="@string/gyroTitle" />
         <com.seriousandroid.preferences.SeekBarPreference android:defaultValue="100" android:key="gyro_sensibility" android:max="200" android:summary="%s%%" android:text="%" android:title="@string/gyroSens" />
         <CheckBoxPreference android:defaultValue="false" android:key="useVolumeKeys" android:summary="@string/volumeKeysDescription" android:title="@string/useVolumeKeys" />
         <ListPreference android:defaultValue="PrevWeapon" android:entries="@array/KeyActions" android:entryValues="@array/KeyActions" android:key="volumeUpAction" android:summary="%s" android:title="@string/volumeUpAction" />
         <ListPreference android:defaultValue="NextWeapon" android:entries="@array/KeyActions" android:entryValues="@array/KeyActions" android:key="volumeDownAction" android:summary="%s" android:title="@string/volumeDownAction" />
     </PreferenceScreen>
-    <PreferenceScreen android:key="group_diagnostic" android:title="@string/debug">
+    <PreferenceScreen android:key="group_diagnostic" android:summary="@string/ui_group_diagnostic_help" android:title="@string/debug">
         <CheckBoxPreference android:defaultValue="false" android:key="hud_iStats" android:summary="@string/showStatsDescription" android:title="@string/showStatsTitle" />
     </PreferenceScreen>
 </PreferenceScreen>

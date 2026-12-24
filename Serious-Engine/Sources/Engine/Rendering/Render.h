@@ -232,6 +232,9 @@ ENGINE_API extern CBrushSectorSelection *_pselbscVisTweaks;
 // Render a world with some viewer, projection and drawport. (viewer may be NULL)
 ENGINE_API extern void RenderView(CWorld &woWorld, CEntity &enViewer,
   CAnyProjection3D &prProjection, CDrawPort &dpDrawport);
+// Variante explicita para una camara libre sin entidad observadora.
+ENGINE_API extern void RenderViewWithoutViewer(CWorld &woWorld,
+  CAnyProjection3D &prProjection, CDrawPort &dpDrawport);
 
 // shading info for viewer of last rendered view
 ENGINE_API extern FLOAT3D _vViewerLightDirection;

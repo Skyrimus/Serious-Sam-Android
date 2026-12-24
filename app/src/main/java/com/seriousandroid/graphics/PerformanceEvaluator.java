@@ -7,7 +7,7 @@ import com.seriousandroid.R;
 import org.json.*;
 import java.util.Locale;
 
-/** Actual native frame intervals, excluding menus and background. No synthetic GPU score. */
+/** Mide intervalos reales de cuadros del motor, sin menús ni segundo plano. */
 public final class PerformanceEvaluator {
     private static boolean armed,foreground;
     private static long duration;

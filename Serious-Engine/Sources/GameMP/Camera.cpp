@@ -230,5 +230,5 @@ void CAM_Render(CEntity *pen, CDrawPort *pdp)
   // set up viewer position
   prProjection->ViewerPlacementL() = plCamera;
   // render the view
-  RenderView(*pen->en_pwoWorld, *(CEntity*)NULL, prProjection, *pdp);
+  RenderViewWithoutViewer(*pen->en_pwoWorld, prProjection, *pdp);
 }

@@ -601,8 +601,8 @@ public abstract class MainActivity extends Activity {
 	public void onFatalError(final ErrorEvent event) {
 		AlertDialog.Builder dlgAlert = new AlertDialog.Builder(this);
 		dlgAlert.setMessage(event.message);
-		dlgAlert.setTitle("Fatal Error");
-		dlgAlert.setPositiveButton("Close", new DialogInterface.OnClickListener() {
+		dlgAlert.setTitle(R.string.ui_fatal_title);
+		dlgAlert.setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
 			@Override
 			public void onClick(DialogInterface dialog, int which) {
 				if (event.fatal) {
@@ -709,7 +709,7 @@ public abstract class MainActivity extends Activity {
 				ProgressDialog dialog = new ProgressDialog(context);
 				dialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
 				dialog.setTitle("SeriousSam");
-				dialog.setMessage("Restarting");
+				dialog.setMessage(getString(R.string.ui_restart));
 				dialog.setCancelable(false);
 				dialog.setMax(0);
 				dialog.show();
@@ -737,13 +737,26 @@ public abstract class MainActivity extends Activity {
                 && ev.isFromSource(InputDevice.SOURCE_JOYSTICK)
                 && ControllerDevices.isController(ev.getDevice());
         if (joystick) observeController(ev.getDeviceId());
+        if (joystick && gameState == GameState.MENU) {
+            int id = ev.getDeviceId();
+            Set<Integer> previous = netricsaAxes.getOrDefault(id, Collections.emptySet());
+            Set<Integer> next = new LinkedHashSet<>();
+            float x = ev.getAxisValue(MotionEvent.AXIS_X), y = ev.getAxisValue(MotionEvent.AXIS_Y);
+            float hx = ev.getAxisValue(MotionEvent.AXIS_HAT_X), hy = ev.getAxisValue(MotionEvent.AXIS_HAT_Y);
+            if (Math.abs(hx) >= .35f || Math.abs(hy) >= .35f) { x = hx; y = hy; }
+            if (Math.abs(x) > Math.abs(y)) { computerAxis(next, previous, VK_LEFT, -x); computerAxis(next, previous, VK_RIGHT, x); }
+            else { computerAxis(next, previous, VK_UP, -y); computerAxis(next, previous, VK_DOWN, y); }
+            netricsaAxes.put(id, next);
+            computerInput(id).motion(next, android.os.SystemClock.uptimeMillis(), this::computerKey);
+            return true;
+        }
         if (joystick && gameState == GameState.COMPUTER) {
             int id = ev.getDeviceId();
             Set<Integer> previous = netricsaAxes.getOrDefault(id, Collections.emptySet());
             Set<Integer> next = new LinkedHashSet<>();
             float hx = ev.getAxisValue(MotionEvent.AXIS_HAT_X), hy = ev.getAxisValue(MotionEvent.AXIS_HAT_Y);
             float x = ev.getAxisValue(MotionEvent.AXIS_X), y = ev.getAxisValue(MotionEvent.AXIS_Y);
-            // Prefer the hat when active; don't interpret its duplicate stick report twice.
+            // Prioriza la cruceta para no procesar dos veces su señal.
             if (Math.abs(hx) >= .35f || Math.abs(hy) >= .35f) { x = hx; y = hy; }
             if (Math.abs(x) >= Math.abs(y)) {
                 computerAxis(next, previous, 219, -x);
@@ -794,8 +807,8 @@ public abstract class MainActivity extends Activity {
         if (ButtonsMapping && com.seriousandroid.input.ControllerDevices.isController(event.getDevice())) return true;
         if (controllerInput != null && gameState == GameState.NORMAL && controllerInput.key(event)) return true;
         if (gameState == GameState.MENU || gameState == GameState.CONSOLE) {
-            boolean pause = com.seriousandroid.input.InputProcessor.matchesKey(this,event,"Pause");
-            boolean console = com.seriousandroid.input.InputProcessor.matchesKey(this,event,"Console");
+            boolean pause = controllerInput != null && controllerInput.matchesKey(event,"Pause");
+            boolean console = controllerInput != null && controllerInput.matchesKey(event,"Console");
             if (pause || console) {
                 if (event.getAction()==KeyEvent.ACTION_DOWN && event.getRepeatCount()==0) {
                     if (gameState == GameState.CONSOLE) { executeShell("HideConsole();"); keyboardHeightProvider.hideKeyboard(); }
@@ -835,11 +848,25 @@ public abstract class MainActivity extends Activity {
 			}
 		}
 		
+        if (gameState == GameState.MENU && ControllerDevices.isController(event.getDevice())) {
+            int direction = 0;
+            switch(keyCode) {
+                case KeyEvent.KEYCODE_DPAD_UP: direction = VK_UP; break;
+                case KeyEvent.KEYCODE_DPAD_DOWN: direction = VK_DOWN; break;
+                case KeyEvent.KEYCODE_DPAD_LEFT: direction = VK_LEFT; break;
+                case KeyEvent.KEYCODE_DPAD_RIGHT: direction = VK_RIGHT; break;
+            }
+            if (direction != 0) {
+                computerInput(event.getDeviceId()).key(keyCode, direction, event.getAction() == KeyEvent.ACTION_DOWN,
+                        event.getRepeatCount() != 0, android.os.SystemClock.uptimeMillis(), this::computerKey);
+                return true;
+            }
+        }
 		if (gameState == GameState.MENU || gameState == GameState.CONSOLE) {
 			executeShell("input_iIsShiftPressed = " + (event.isShiftPressed() ? 1 : 0));
 			if (event.getAction() == KeyEvent.ACTION_DOWN) {
 
-				System.out.println(" KEYCODE=" +  keyCode);
+				// La entrada normal no necesita escritura por evento en el registro.
 
 				switch (keyCode) {
 					case KeyEvent.KEYCODE_DPAD_DOWN:
@@ -931,8 +958,8 @@ public abstract class MainActivity extends Activity {
                 return true;
             }
             if (event.getAction() != KeyEvent.ACTION_DOWN || event.getRepeatCount() != 0) return true;
-            if (com.seriousandroid.input.InputProcessor.matchesKey(this,event,"Computer")
-                    || com.seriousandroid.input.InputProcessor.matchesKey(this,event,"Pause")) action = VK_ESCAPE;
+            if (controllerInput != null && (controllerInput.matchesKey(event,"Computer")
+                    || controllerInput.matchesKey(event,"Pause"))) action = VK_ESCAPE;
             else switch (keyCode) {
                 case KeyEvent.KEYCODE_BUTTON_B: case KeyEvent.KEYCODE_ESCAPE: case KeyEvent.KEYCODE_BACK: case KeyEvent.KEYCODE_BUTTON_START: action=VK_ESCAPE; break;
                 case KeyEvent.KEYCODE_DPAD_UP: action=VK_UP; break;
@@ -1019,13 +1046,48 @@ public abstract class MainActivity extends Activity {
     private static final String[] EXTRA_TOUCH_ACTIONS={"Fire","Use","Jump","Crouch","Reload","PrevWeapon","NextWeapon","Flip","SeriousBomb","Computer","Tab","ZoomIn","ZoomOut"};
     public void btnTouchTools(View view) {
         if(!ButtonsMapping)return;
-        String[] choices={getString(R.string.touch_add),getString(R.string.touch_remove),getString(R.string.touch_cancel_changes)};
+        String[] choices={getString(R.string.touch_add),getString(R.string.touch_remove),getString(R.string.ui_touch_opacity),getString(R.string.touch_cancel_changes)};
         new AlertDialog.Builder(this).setTitle(R.string.touch_tools).setItems(choices,(d,w)->{
             if(w==0)addTouchButton();
             else if(w==1){if(selectedTouchControl instanceof ButtonView){((ViewGroup)selectedTouchControl.getParent()).removeView(selectedTouchControl);selectedTouchControl=null;}}
+            else if(w==2) editControlOpacity();
             else cancelTouchEdit();
         }).setNegativeButton(android.R.string.cancel,null).show();
     }
+    private void editControlOpacity() {
+        View selected = selectedTouchControl;
+        if (!(selected instanceof ButtonView) && !(selected instanceof JoystickView)) {
+            Toast.makeText(this, R.string.ui_touch_select, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Integer value = selected instanceof ButtonView ? ((ButtonView)selected).getOpacityOverride()
+                : ((JoystickView)selected).getOpacityOverride();
+        android.widget.LinearLayout panel = new android.widget.LinearLayout(this);
+        panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = (int)Utils.convertDpToPixel(20, this);
+        panel.setPadding(pad, pad, pad, pad);
+        android.widget.CheckBox inherit = new android.widget.CheckBox(this);
+        inherit.setText(R.string.ui_touch_inherit); inherit.setChecked(value == null);
+        panel.addView(inherit);
+        android.widget.TextView label = new android.widget.TextView(this);
+        panel.addView(label);
+        android.widget.SeekBar slider = new android.widget.SeekBar(this);
+        slider.setMax(100); slider.setProgress(value == null ? 100-GameRuntime.preferences(this).getInt("input_opacity",50) : value);
+        slider.setEnabled(value != null); label.setText(slider.getProgress()+"%"); panel.addView(slider);
+        inherit.setOnCheckedChangeListener((v, checked) -> slider.setEnabled(!checked));
+        slider.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(android.widget.SeekBar bar,int progress,boolean user) { label.setText(progress+"%"); }
+            public void onStartTrackingTouch(android.widget.SeekBar bar) {}
+            public void onStopTrackingTouch(android.widget.SeekBar bar) {}
+        });
+        new AlertDialog.Builder(this).setTitle(R.string.ui_touch_opacity).setView(panel)
+                .setPositiveButton(android.R.string.ok,(d,w)->{
+                    Integer opacity = inherit.isChecked() ? null : slider.getProgress();
+                    if (selected instanceof ButtonView) ((ButtonView)selected).setOpacityOverride(opacity);
+                    else ((JoystickView)selected).setOpacityOverride(opacity);
+                }).setNegativeButton(android.R.string.cancel,null).show();
+    }
+
     private void addTouchButton() {
         ViewGroup parent=findViewById(R.id.constraint_content);java.util.Set<String> used=new java.util.HashSet<>();
         for(int i=0;i<parent.getChildCount();i++)if(parent.getChildAt(i) instanceof ButtonView)used.add(((ButtonView)parent.getChildAt(i)).getKeycode());
@@ -1065,10 +1127,14 @@ public abstract class MainActivity extends Activity {
         removeLayoutControls();
         for(ButtonSet item:saved){
             if("BitmapButton".equals(item.type)){
-                if(variant()!=GameVariant.TFE||!"SeriousBomb".equals(item.action))InitBitmapButton(item.bitmap,item.x,item.y,item.h,item.w,item.action);
+                if(variant()!=GameVariant.TFE||!"SeriousBomb".equals(item.action)) {
+                    ButtonView button = createTouchButton(item.bitmap,item.x,item.y,item.h,item.w,item.action);
+                    if(button!=null) button.setOpacityOverride(item.opacity);
+                }
             }else{
                 JoystickView joystick=findViewById(R.id.input_overlay);
                 if(item.w>0&&item.h>0){ViewGroup.LayoutParams lp=joystick.getLayoutParams();lp.width=item.w;lp.height=item.h;joystick.setLayoutParams(lp);}
+                joystick.setOpacityOverride(item.opacity);
                 joystick.setX(item.x);joystick.setY(item.y);joystick.post(()->moveTouchControl(joystick,joystick.getX(),joystick.getY()));
             }
         }
@@ -1097,9 +1163,11 @@ public abstract class MainActivity extends Activity {
                     ButtonView btn=(ButtonView)child;
                     if("SeriousBomb".equals(btn.getKeycode())&&variant()==GameVariant.TFE)continue;
                     String bitmap=btn.getBitmap()>0?getResources().getResourceEntryName(btn.getBitmap()):"";
-                    buttons.add(new ButtonSet("BitmapButton",btn.getX(),btn.getY(),btn.getLayoutParams().height>0?btn.getLayoutParams().height:btn.getHeight(),btn.getLayoutParams().width>0?btn.getLayoutParams().width:btn.getWidth(),bitmap,btn.getKeycode()));
+                    ButtonSet item = new ButtonSet("BitmapButton",btn.getX(),btn.getY(),btn.getLayoutParams().height>0?btn.getLayoutParams().height:btn.getHeight(),btn.getLayoutParams().width>0?btn.getLayoutParams().width:btn.getWidth(),bitmap,btn.getKeycode());
+                    item.opacity = btn.getOpacityOverride(); buttons.add(item);
                 }else if(child instanceof JoystickView){
-                    buttons.add(new ButtonSet("Joystick",child.getX(),child.getY(),child.getHeight(),child.getWidth(),"",""));
+                    ButtonSet item = new ButtonSet("Joystick",child.getX(),child.getY(),child.getHeight(),child.getWidth(),"","");
+                    item.opacity = ((JoystickView)child).getOpacityOverride(); buttons.add(item);
                 }
             }
             out=file.startWrite();out.write(new GsonBuilder().setPrettyPrinting().create().toJson(buttons).getBytes(java.nio.charset.StandardCharsets.UTF_8));file.finishWrite(out);return true;

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_library">Biblioteca de juegos</string>
+    <string name="ui_shared">Configuración compartida de mandos</string>
+    <string name="ui_cover_import">Elegir carátula original</string>
+    <string name="ui_cover_remove">Quitar carátula</string>
+    <string name="ui_cover_error">No se pudo importar la carátula: %1$s</string>
+    <string name="ui_cover_added">Carátula guardada en este dispositivo.</string>
+    <string name="ui_cover_missing">Carátula original no seleccionada</string>
+    <string name="ui_cover_tfe">Clásico de PC · 2001</string>
+    <string name="ui_cover_tse">Clásico de PC · 2002</string>
+    <string name="ui_mapper_title">Asignación de mandos</string>
+    <string name="ui_mapper_device">Mando conectado: %1$s</string>
+    <string name="ui_mapper_edit">Cambiar asignación</string>
+    <string name="ui_mapper_conflict">Esta entrada ya está asignada a %1$s. ¿Conservar ambas?</string>
+    <string name="ui_mapper_reset_confirm">¿Restaurar asignaciones predeterminadas? Se reemplazarán los cambios sin guardar.</string>
+    <string name="ui_group_controller_help">Perfiles compartidos y calibración por juego</string>
+    <string name="ui_group_touch_help">Distribución, estilo, visibilidad y sensibilidad</string>
+    <string name="ui_group_graphics_help">Presets, resolución, FPS y evaluación</string>
+    <string name="ui_group_display_help">HUD e información en pantalla</string>
+    <string name="ui_group_aim_help">Asistencia de apuntado y sensibilidad</string>
+    <string name="ui_group_extra_help">Giroscopio y botones de volumen</string>
+    <string name="ui_group_diagnostic_help">Estadísticas del motor y diagnóstico</string>
+    <string name="ui_about_help">Versión, proyecto y licencia</string>
+    <string name="ui_game_defaults">Usar ajustes del juego</string>
+    <string name="ui_profile_help">Selecciona una acción y pulsa un botón o mueve un stick. Los cambios solo se guardan al elegir Guardar perfil.</string>
+    <string name="ui_fatal_title">Error del motor</string>
+    <string name="ui_restart">Reiniciando el juego…</string>
+    <string name="ui_touch_opacity">Opacidad del control seleccionado</string>
+    <string name="ui_touch_inherit">Usar transparencia global</string>
+    <string name="ui_touch_select">Selecciona primero un control.</string>
+</resources>

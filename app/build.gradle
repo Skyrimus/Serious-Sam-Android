@@ -1,30 +1,11 @@
 
 apply plugin: 'com.android.application'
 
-/**
- * Get version and version code from environment or version.properties
- */
-def getReleaseVersion() {
-    def SSA_VERSION = System.getenv('SSA_VERSION')
-
-    def versionPropsFile = file('../version.properties')
-    if (!versionPropsFile.isFile()) {
-        throw new RuntimeException("File not found '${versionPropsFile.getAbsolutePath()}'")
-    }
-
-    def is = new FileInputStream(versionPropsFile)
-    Properties versionProps = new Properties()
-    versionProps.load(is)
-    is.close()
-
-    return [
-            version: SSA_VERSION ? SSA_VERSION : versionProps['VERSION'].toString(),
-            versionCode: versionProps['VERSION_CODE'].toInteger(),
-    ]
-}
+// Versionado único para el APK y los dos motores nativos.
+apply from: rootProject.file('gradle/release-version.gradle')
 
 /**
- * Get signing configs from environment or signing.properties
+ * Obtiene la firma desde el entorno o signing.properties
  */
 def getSigningInfo() {
     def KEY_ALIAS = System.getenv('KEY_ALIAS')
@@ -76,11 +57,14 @@ android {
 
     def devSigning = project.hasProperty('devSigning')
     def signing = devSigning ? null : getSigningInfo()
-    def ver = getReleaseVersion()
+    def ver = project.ext.seriousVersion
+    if (project.hasProperty('standaloneRelease') && !devSigning && signing == null) {
+        throw new GradleException('Configura una clave de distribución antes de compilar la release')
+    }
 
-    // Allow local development builds with the legacy target SDK.
-    // Keep all other lint checks enabled.
-    if (devSigning) {
+    // Permite compilaciones independientes de Google Play con el SDK actual.
+    // El resto de comprobaciones de Lint permanece activo.
+    if (devSigning || project.hasProperty('standaloneRelease')) {
         lint {
             disable 'ExpiredTargetSdkVersion'
         }
@@ -106,7 +90,7 @@ android {
 
     sourceSets {
         main {
-            // Temporary legacy icon/banner/splash.
+            // Recursos compartidos y recursos clásicos del juego.
             res.srcDirs = ['src/main/res', 'src/main/res_tse']
         }
     }
@@ -123,7 +107,7 @@ android {
         }
 
         release {
-            // Development signing is opt-in.
+            // Firma de desarrollo únicamente bajo petición explícita.
             if (devSigning) {
                 signingConfig signingConfigs.debug
             } else if (signing) {
